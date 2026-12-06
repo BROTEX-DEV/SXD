@@ -1,0 +1,28 @@
+name: Check SXD multiplayer server
+
+on:
+  push:
+    paths:
+      - "server/**"
+      - ".github/workflows/server-check.yml"
+  pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/server-check.yml"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install server dependencies
+        run: npm install --prefix server
+      - name: Check JavaScript syntax
+        run: |
+          node --check server/src/index.js
+          node --check server/src/state/SXDState.js
+          node --check server/src/rooms/SXDRoom.js
