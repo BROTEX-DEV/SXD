@@ -96,7 +96,7 @@ async function connect(create){
   room.onMessage("token_collected",data=>{if(items[data.index])items[data.index].setEnabled(false);});
   room.onLeave(()=>{if(!ended)statusEl.textContent="ارتباط با اتاق قطع شد.";});
   document.getElementById("createRoom").disabled=true;document.getElementById("joinRoom").disabled=true;
-  showGame();message.textContent="کد اتاق: "+code+" | منتظر شروع";
+  message.textContent="کد اتاق: "+code+" | منتظر شروع";
  }catch(err){statusEl.textContent="اتصال ناموفق: "+(err?.message||"خطای ناشناخته");}
 }
 document.getElementById("createRoom").addEventListener("click",()=>connect(true));
