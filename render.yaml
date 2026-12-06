@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: sxd-realtime-server
+    runtime: docker
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
