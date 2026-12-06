@@ -1,0 +1,6 @@
+{
+  "appId": "com.brotex.sxd",
+  "appName": "SXD",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}
