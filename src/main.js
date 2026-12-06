@@ -1,6 +1,7 @@
 import { Engine, Scene, UniversalCamera, Vector3, HemisphericLight, DirectionalLight, MeshBuilder, StandardMaterial, Color3, Color4 } from "@babylonjs/core";
 import { Client } from "colyseus.js";
 import "./style.css";
+// SXD multiplayer client prototype v0.2.1
 
 const canvas=document.getElementById("renderCanvas");
 const engine=new Engine(canvas,true,{antialias:true,adaptToDeviceRatio:true});
