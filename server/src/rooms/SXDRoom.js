@@ -9,11 +9,10 @@ function cleanNickname(value) {
 export class SXDRoom extends Room {
   maxClients = 4;
   onCreate(options) {
-    this.setState(new SXDState());
+    this.state = new SXDState();
     this.code = String(options.code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0,6);
     if (!/^[A-Z0-9]{6}$/.test(this.code)) throw new Error("Invalid room code");
     this.setMetadata({code:this.code});
-    this.setPrivate(true);
     this.tokens = new Set();
     this.lastMove = new Map();
     this.state.map = MAPS.includes(options.map) ? options.map : MAPS[0];
@@ -32,6 +31,7 @@ export class SXDRoom extends Room {
       TOKENS.forEach((token,index)=>{
         if (!this.tokens.has(index)&&Math.hypot(player.x-token.x,player.z-token.z)<1.35) {
           this.tokens.add(index); this.state.collected=this.tokens.size;
+          this.state.tokenMask = [0,1,2].map(i => this.tokens.has(i) ? "1" : "0").join("");
           this.broadcast("token_collected",{index,by:player.nickname});
         }
       });
