@@ -8,8 +8,8 @@ function cleanNickname(value) {
 }
 export class SXDRoom extends Room {
   maxClients = 4;
+  state = new SXDState();
   onCreate(options) {
-    this.state = new SXDState();
     this.code = String(options.code ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0,6);
     if (!/^[A-Z0-9]{6}$/.test(this.code)) throw new Error("Invalid room code");
     this.setMetadata({code:this.code});
@@ -60,7 +60,7 @@ export class SXDRoom extends Room {
     if(player)this.broadcast("player_left",{nickname:player.nickname});
     this.state.players.delete(client.sessionId);
     this.lastMove.delete(client.sessionId);
-    if(this.state.players.size===0)this.disconnect();
+
   }
   updateMonster() {
     if(this.state.status!=="playing"||this.state.players.size===0)return;
