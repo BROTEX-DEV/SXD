@@ -1,4 +1,4 @@
-import { Engine, Scene, ArcRotateCamera, Vector3, HemisphericLight, DirectionalLight, MeshBuilder, StandardMaterial, Color3, Color4 } from "@babylonjs/core";
+import { Engine, Scene, UniversalCamera, Vector3, HemisphericLight, DirectionalLight, MeshBuilder, StandardMaterial, Color3, Color4 } from "@babylonjs/core";
 import "./style.css";
 
 const canvas = document.getElementById("renderCanvas");
@@ -6,12 +6,8 @@ const engine = new Engine(canvas, true, { antialias: true, adaptToDeviceRatio: t
 const scene = new Scene(engine);
 scene.clearColor = new Color4(0.035, 0.045, 0.075, 1);
 
-const camera = new ArcRotateCamera("camera", -Math.PI / 2, Math.PI / 2.25, 0.1, new Vector3(0, 1.65, 0), scene);
-camera.detachControl();
-camera.lowerRadiusLimit = 0.1;
-camera.upperRadiusLimit = 0.1;
+const camera = new UniversalCamera("camera", new Vector3(0, 1.65, -7), scene);
 camera.inputs.clear();
-camera.position = new Vector3(0, 1.65, -7);
 camera.rotation = Vector3.Zero();
 
 new HemisphericLight("ambient", new Vector3(0, 1, 0), scene).intensity = 0.72;
