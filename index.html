@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#10121b" />
+  <title>SXD</title>
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="renderCanvas"></canvas>
+    <section id="hud">
+      <div class="brand">SXD <span>آزمایشگاه بازی</span></div>
+      <div id="objective">مهره‌ها: ۰ / ۳</div>
+      <div id="hint">مهره‌ها را پیدا کن و به خروجی برس!</div>
+    </section>
+    <div id="crosshair">+</div>
+    <div id="joystick"><div id="stick"></div></div>
+    <button id="runButton" type="button">دویدن</button>
+    <div id="message" aria-live="polite">برای شروع حرکت کن</div>
+    <div id="endScreen" hidden>
+      <h1 id="endTitle">SXD</h1>
+      <p id="endText"></p>
+      <button id="restartButton" type="button">شروع دوباره</button>
+    </div>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
