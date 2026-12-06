@@ -55,3 +55,15 @@ A separate web-based prototype is being added alongside the original Unity found
 Open **Actions → Build SXD Android APK (Babylon.js) → Run workflow**. When the workflow succeeds, download the `SXD-Android-debug` artifact.
 
 **Important:** this is an early local prototype, not the finished 2–4 player online game. Multiplayer rooms, all six maps, polished original art/audio, bilingual UI, and release signing are not implemented yet. The workflow has been added but has not yet been verified by a successful APK build.
+
+
+## Multiplayer prototype (in progress)
+
+The Babylon.js client now includes a nickname lobby, six-character room-code creation/joining, touch controls, and a Colyseus client connection. The `server/` directory contains the matching Node.js room server (up to four players), synchronized player positions, monster pursuit, shared collectibles, and the escape/caught result.
+
+- Server setup and deployment notes: [Docs/ONLINE.md](Docs/ONLINE.md)
+- Render Docker blueprint: `render.yaml`
+- Server container: `server/Dockerfile`
+- Server checks: `.github/workflows/server-check.yml`
+
+**Online status:** the multiplayer code and deployment configuration are committed, but no public game server has been deployed or verified yet. To play between different devices/networks, deploy the server and enter its public HTTPS URL in the game lobby. The APK workflow only packages the client; it does not host the multiplayer server.
