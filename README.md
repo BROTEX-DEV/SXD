@@ -1,41 +1,40 @@
 # SXD
 
-**SXD** is a funny online 3D cartoon horror game for Android.
+**SXD** is a funny online 3D cartoon horror game for Android, planned for 2–4 players.
 
-SXD is planned for **2–4 players** and supports **Persian and English**. Players explore eerie locations, search for mission items, avoid different cartoon monsters, and try to escape.
+## Current prototype
 
-## Planned features
+This repository now contains the first Unity project foundation:
 
-- First-person gameplay
-- Private multiplayer rooms with join codes
-- 2–4 players per room
-- Multiple original monsters with different behaviors
-- Hide, escape, and objective-based gameplay
-- Six planned maps:
-  - Abandoned hospital
-  - Dark school
-  - Haunted house
-  - Toy factory
-  - Foggy forest
-  - Abandoned hotel
-- Persian and English interface
-- Landscape mobile orientation
-- No text chat, voice chat, social features, accounts, levels, XP, or in-game store
-- Players choose a nickname; no password-based registration
+- First-person movement controller (keyboard/editor fallback included)
+- Collectible objectives and an escape condition
+- A basic monster that follows the player
+- An Editor menu that generates a simple test level
+- Unity project settings and package manifest
 
-## Development status
+### Create the test scene
 
-**Planning / project bootstrap.** This repository does not yet contain a playable Unity project or an Android build.
+1. Open this repository as a Unity project using **Unity 2022.3 LTS**.
+2. Wait for Unity to import the scripts.
+3. In the Unity menu, choose **SXD → Build Playable Prototype Scene**.
+4. Press **Play** to test the blockout level.
 
-## Planned technology
+The generated scene is saved to `Assets/SXD/Scenes/SXD_Prototype.unity`.
 
-- Unity 3D
-- C#
-- Android
-- Original low-poly cartoon art and sound
+## Planned game features
 
-A working Android build requires a Unity project, Unity Android Build Support, and a configured build environment. Multiplayer also requires a networking service and room-management implementation.
+- Private rooms with join codes
+- 2–4 players
+- Multiple original cartoon monsters
+- Hiding and escaping
+- Six maps: abandoned hospital, dark school, haunted house, toy factory, foggy forest, abandoned hotel
+- Persian and English
+- Landscape Android orientation
+- Nickname only; no password registration
+- No chat, voice chat, social systems, XP, levels, rankings, or store
 
-## Important
+## Status and limitations
 
-All characters, monsters, maps, sounds, and visual assets will be original creations for SXD.
+**Prototype foundation only.** The current code is not yet a complete online game and there is no APK in this repository. Multiplayer requires selecting and configuring a networking service, then synchronizing players, monsters, objectives, and room state. Mobile touch controls, art, sound, localization, optimization, and Android release signing are still planned.
+
+All final game assets will be original and made for SXD.
