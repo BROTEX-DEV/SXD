@@ -38,3 +38,20 @@ The generated scene is saved to `Assets/SXD/Scenes/SXD_Prototype.unity`.
 **Prototype foundation only.** The current code is not yet a complete online game and there is no APK in this repository. Multiplayer requires selecting and configuring a networking service, then synchronizing players, monsters, objectives, and room state. Mobile touch controls, art, sound, localization, optimization, and Android release signing are still planned.
 
 All final game assets will be original and made for SXD.
+
+
+## Browser-to-Android prototype (Babylon.js)
+
+A separate web-based prototype is being added alongside the original Unity foundation. The Unity files have **not** been deleted or replaced.
+
+- Babylon.js renders a simple first-person 3D test room.
+- Touch joystick and swipe-look controls are included for phones.
+- A basic chasing monster, three collectibles, and an exit objective are included.
+- Capacitor packages the web build as an Android app.
+- GitHub Actions workflow: `.github/workflows/build-web-apk.yml`.
+
+### Build an APK with GitHub Actions
+
+Open **Actions → Build SXD Android APK (Babylon.js) → Run workflow**. When the workflow succeeds, download the `SXD-Android-debug` artifact.
+
+**Important:** this is an early local prototype, not the finished 2–4 player online game. Multiplayer rooms, all six maps, polished original art/audio, bilingual UI, and release signing are not implemented yet. The workflow has been added but has not yet been verified by a successful APK build.
