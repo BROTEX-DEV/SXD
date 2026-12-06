@@ -9,19 +9,39 @@
 <body>
   <main id="game-shell">
     <canvas id="renderCanvas"></canvas>
+    <section id="lobby">
+      <div class="lobby-card">
+        <div class="lobby-logo">SXD</div>
+        <p>بازی گروهی ترسناک | ۲ تا ۴ بازیکن</p>
+        <label>اسم بازیکن<input id="nickname" maxlength="16" placeholder="مثلاً Nevar" value="Player"></label>
+        <label>آدرس سرور آنلاین<input id="serverUrl" inputmode="url" placeholder="https://your-sxd-server.example"></label>
+        <div class="lobby-actions">
+          <button id="createRoom" type="button">ساخت اتاق</button>
+          <button id="joinRoom" type="button" class="secondary">ورود با کد</button>
+        </div>
+        <label id="codeLabel" hidden>کد اتاق<input id="roomCode" maxlength="6" placeholder="کد ۶ رقمی/حرفی"></label>
+        <button id="confirmJoin" type="button" hidden>ورود به اتاق</button>
+        <div id="lobbyStatus" role="status">برای بازی آنلاین باید آدرس سرور فعال وارد شود.</div>
+        <div id="roomInfo" hidden>
+          <strong>کد اتاق: <span id="roomCodeValue"></span></strong>
+          <p id="playersList">در انتظار بازیکنان...</p>
+          <button id="startGame" type="button">شروع بازی</button>
+        </div>
+      </div>
+    </section>
     <section id="hud">
-      <div class="brand">SXD <span>آزمایشگاه بازی</span></div>
+      <div class="brand">SXD <span>آنلاین</span></div>
       <div id="objective">مهره‌ها: ۰ / ۳</div>
       <div id="hint">مهره‌ها را پیدا کن و به خروجی برس!</div>
     </section>
     <div id="crosshair">+</div>
     <div id="joystick"><div id="stick"></div></div>
     <button id="runButton" type="button">دویدن</button>
-    <div id="message" aria-live="polite">برای شروع حرکت کن</div>
+    <div id="message" aria-live="polite">در انتظار شروع بازی</div>
     <div id="endScreen" hidden>
       <h1 id="endTitle">SXD</h1>
       <p id="endText"></p>
-      <button id="restartButton" type="button">شروع دوباره</button>
+      <button id="restartButton" type="button">بازگشت به لابی</button>
     </div>
   </main>
   <script type="module" src="/src/main.js"></script>
