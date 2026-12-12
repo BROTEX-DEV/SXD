@@ -67,6 +67,36 @@ func _make_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color) -> Sta
 	parent.add_child(body)
 	return body
 
+
+func _visual_box(parent: Node3D, pos: Vector3, size: Vector3, color: Color, emission: float = 0.0) -> void:
+	var mesh_instance := MeshInstance3D.new()
+	var box := BoxMesh.new()
+	box.size = size
+	mesh_instance.mesh = box
+	mesh_instance.position = pos
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 0.72
+	if emission > 0.0:
+		material.emission_enabled = true
+		material.emission = color
+		material.emission_energy_multiplier = emission
+	mesh_instance.material_override = material
+	parent.add_child(mesh_instance)
+
+func _add_lamp(pos: Vector3, color: Color) -> void:
+	_visual_box(self, pos, Vector3(1.5, 0.08, 0.22), color, 1.8)
+	var lamp := OmniLight3D.new()
+	lamp.position = pos + Vector3(0, -0.18, 0)
+	lamp.light_color = color
+	lamp.light_energy = 1.25
+	lamp.omni_range = 6.5
+	add_child(lamp)
+
+func _add_crate(pos: Vector3, size: Vector3) -> void:
+	_make_box(self, pos, size, Color(0.20, 0.24, 0.27))
+	_visual_box(self, pos + Vector3(0, size.y * 0.5 + 0.015, 0), Vector3(size.x * 0.88, 0.035, size.z * 0.88), Color(0.82, 0.34, 0.08), 0.15)
+
 func _build_world() -> void:
 	var world_env := WorldEnvironment.new()
 	var env := Environment.new()
@@ -75,6 +105,12 @@ func _build_world() -> void:
 	env.ambient_light_color = Color(0.12, 0.14, 0.2)
 	env.ambient_light_energy = 0.45
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	env.ambient_light_energy = 0.6
+	env.fog_enabled = true
+	env.fog_light_color = Color(0.10, 0.14, 0.20)
+	env.fog_density = 0.025
+	env.glow_enabled = true
+	env.glow_intensity = 0.55
 	world_env.environment = env
 	add_child(world_env)
 
@@ -84,7 +120,7 @@ func _build_world() -> void:
 	add_child(light)
 
 	_make_box(self, Vector3(0, -0.25, 0), Vector3(22, 0.5, 22), Color(0.12, 0.14, 0.17))
-	var wall := Color(0.19, 0.21, 0.25)
+	var wall := Color(0.10, 0.13, 0.18)
 	_make_box(self, Vector3(0, 1.5, -11), Vector3(22, 3, 0.4), wall)
 	_make_box(self, Vector3(0, 1.5, 11), Vector3(22, 3, 0.4), wall)
 	_make_box(self, Vector3(-11, 1.5, 0), Vector3(0.4, 3, 22), wall)
@@ -92,6 +128,19 @@ func _build_world() -> void:
 	_make_box(self, Vector3(-5, 1, -3), Vector3(0.5, 2, 5), Color(0.22, 0.23, 0.27))
 	_make_box(self, Vector3(4, 1, 3), Vector3(5, 2, 0.5), Color(0.22, 0.23, 0.27))
 	_make_box(self, Vector3(2, 0.6, -6), Vector3(3, 1.2, 0.5), Color(0.25, 0.22, 0.18))
+
+	# Industrial horror details: ceiling beams, warning stripes, lamps and storage crates.
+	_visual_box(self, Vector3(0, 3.15, 0), Vector3(22, 0.25, 22), Color(0.055, 0.065, 0.085))
+	for z in [-7.0, -2.0, 3.0, 8.0]:
+		_visual_box(self, Vector3(0, 2.92, z), Vector3(21.5, 0.12, 0.16), Color(0.22, 0.25, 0.30))
+	_add_lamp(Vector3(-6, 2.72, -5), Color(0.20, 0.75, 1.0))
+	_add_lamp(Vector3(5, 2.72, -5), Color(1.0, 0.28, 0.10))
+	_add_lamp(Vector3(-5, 2.72, 5), Color(1.0, 0.62, 0.18))
+	_add_lamp(Vector3(6, 2.72, 5), Color(0.20, 0.75, 1.0))
+	_add_crate(Vector3(-8, 0.65, 0), Vector3(1.4, 1.3, 1.4))
+	_add_crate(Vector3(8, 0.65, -5), Vector3(1.5, 1.3, 1.5))
+	_add_crate(Vector3(7, 0.55, 7), Vector3(1.8, 1.1, 1.2))
+	_visual_box(self, Vector3(0, 0.012, 0), Vector3(0.06, 0.02, 20), Color(0.85, 0.18, 0.05), 0.25)
 
 func _build_player() -> void:
 	player = PlayerScript.new()
