@@ -52,7 +52,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if event.index == touch_look_id:
 				touch_look_id = -1
 	elif event is InputEventScreenDrag and event.index == touch_look_id:
-		var delta := event.position - last_touch
+		var delta: Vector2 = event.position - last_touch
 		last_touch = event.position
 		_rotate_view(delta)
 
