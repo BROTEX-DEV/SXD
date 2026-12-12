@@ -107,7 +107,6 @@ func _build_items() -> void:
 		var mesh := SphereMesh.new()
 		mesh.radius = 0.32
 		mesh.height = 0.64
-		item.mesh_placeholder = null if false else null
 		mesh_instance.mesh = mesh
 		var mat := StandardMaterial3D.new()
 		mat.albedo_color = Color(0.2, 0.9, 0.95)
