@@ -1,0 +1,26 @@
+name: NIGHT SHIFT server check
+
+on:
+  push:
+    paths:
+      - "godot-server/**"
+      - ".github/workflows/night-shift-server-check.yml"
+  pull_request:
+    paths:
+      - "godot-server/**"
+      - ".github/workflows/night-shift-server-check.yml"
+  workflow_dispatch:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check server syntax
+        run: node --check godot-server/index.js
+      - name: Install dependencies
+        working-directory: godot-server
+        run: npm install
