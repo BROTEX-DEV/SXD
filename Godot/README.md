@@ -21,3 +21,19 @@ Mobile: left-side virtual joystick to move, swipe on the right side to look, spr
 
 ## Important status
 This is the first local gameplay prototype. It is **not yet the finished online 2–6 player game**. Multiplayer rooms, synchronized monsters/objectives, the full set of maps, original character/environment assets, sound design, and a signed Android release build still need implementation and testing. The existing legacy project files in the repository have not been deleted.
+
+
+## Online rooms (first networking pass)
+The Godot client now uses a WebSocket room service in `../godot-server/`.
+- Create a private room or join with its six-character code.
+- Up to six connections per room.
+- Nickname-only join.
+- Player position and facing direction are relayed to other clients.
+
+### Deploy the online server
+1. Open the repository in Render and create a Blueprint deployment from `render.yaml`.
+2. Select the `night-shift-godot-server` web service and wait until it reports Live.
+3. Copy its public hostname and enter it in the game's server field as `wss://YOUR-HOSTNAME` (do not add a path).
+4. One player chooses **ساخت اتاق آنلاین**; friends enter the six-character room code and choose **ورود با کد**.
+
+The server source is included, but it is not automatically public merely because it is committed. A Render deployment and two-device test are still required. This is an early room/movement networking layer; shared monster AI, synchronized objective completion, reconnect handling, and production hardening are still pending.
