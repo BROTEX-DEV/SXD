@@ -33,7 +33,7 @@ jobs:
       - name: Export Web build
         run: |
           mkdir -p build/web
-          godot --headless --path Godot --export-release "Web" build/web/index.html
+          godot --headless --path Godot --export-release "Web" ../build/web/index.html
           touch build/web/.nojekyll
       - name: Upload web artifact
         uses: actions/upload-pages-artifact@v3
