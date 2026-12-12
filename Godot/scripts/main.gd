@@ -2,6 +2,7 @@ extends Node3D
 
 const PlayerScript = preload("res://scripts/player.gd")
 const MonsterScript = preload("res://scripts/monster.gd")
+const MultiplayerScript = preload("res://scripts/multiplayer.gd")
 var player: CharacterBody3D
 var monster: CharacterBody3D
 var collected := 0
@@ -14,6 +15,11 @@ var joystick_touch := -1
 var joystick_knob: Control
 var sprint_button: Button
 var finished := false
+var network: Node
+var remote_players := {}
+var server_input: LineEdit
+var name_input: LineEdit
+var room_input: LineEdit
 
 func _ready() -> void:
 	get_tree().set_meta("night_shift_game", self)
@@ -23,6 +29,7 @@ func _ready() -> void:
 	_build_monster()
 	_build_items()
 	_build_ui()
+	_setup_network()
 	_update_counter()
 
 func _setup_input() -> void:
@@ -142,6 +149,62 @@ func _build_items() -> void:
 	exit_area.body_entered.connect(_on_exit_reached)
 	add_child(exit_area)
 
+
+func _setup_network() -> void:
+	network = MultiplayerScript.new()
+	add_child(network)
+	network.joined.connect(_on_network_joined)
+	network.player_joined.connect(_on_remote_joined)
+	network.player_left.connect(_on_remote_left)
+	network.remote_moved.connect(_on_remote_moved)
+	network.connection_error.connect(func(message): status_label.text = message)
+
+func _on_network_joined(data: Dictionary) -> void:
+	status_label.text = "اتصال برقرار شد | کد اتاق: " + str(data.get("code", ""))
+	for p in data.get("players", []):
+		if str(p.get("id", "")) != str(data.get("id", "")):
+			_on_remote_joined(p)
+
+func _on_remote_joined(data: Dictionary) -> void:
+	var id := str(data.get("id", ""))
+	if id.is_empty() or remote_players.has(id):
+		return
+	var avatar := MeshInstance3D.new()
+	var mesh := CapsuleMesh.new()
+	mesh.radius = 0.32
+	mesh.height = 1.6
+	avatar.mesh = mesh
+	avatar.position = Vector3(float(data.get("x", 0)), 0.8, float(data.get("z", 0)))
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = Color(0.15, 0.65, 0.9)
+	avatar.material_override = mat
+	add_child(avatar)
+	remote_players[id] = avatar
+
+func _on_remote_left(data: Dictionary) -> void:
+	var id := str(data.get("id", ""))
+	if remote_players.has(id):
+		remote_players[id].queue_free()
+		remote_players.erase(id)
+
+func _on_remote_moved(data: Dictionary) -> void:
+	var id := str(data.get("id", ""))
+	if not remote_players.has(id):
+		_on_remote_joined(data)
+	if remote_players.has(id):
+		remote_players[id].position = Vector3(float(data.get("x", 0)), 0.8, float(data.get("z", 0)))
+		remote_players[id].rotation.y = float(data.get("yaw", 0))
+
+func _process(_delta: float) -> void:
+	if is_instance_valid(network) and is_instance_valid(player) and network.connected:
+		network.send_position(player.global_position, player.rotation.y)
+
+func _connect_online(create: bool) -> void:
+	if not is_instance_valid(network):
+		return
+	var code := "" if create else room_input.text.strip_edges()
+	await network.connect_room(server_input.text, name_input.text, code)
+
 func _build_ui() -> void:
 	var layer := CanvasLayer.new()
 	add_child(layer)
@@ -159,6 +222,35 @@ func _build_ui() -> void:
 	status_label = Label.new()
 	status_label.text = "سه باتری را پیدا کن و به خروجی سبز برس!"
 	labels.add_child(status_label)
+
+	var online_panel := PanelContainer.new()
+	online_panel.position = Vector2(18, 170)
+	online_panel.custom_minimum_size = Vector2(300, 190)
+	layer.add_child(online_panel)
+	var online_box := VBoxContainer.new()
+	online_panel.add_child(online_box)
+	var online_title := Label.new()
+	online_title.text = "بازی آنلاین ۲ تا ۶ نفره"
+	online_box.add_child(online_title)
+	name_input = LineEdit.new()
+	name_input.placeholder_text = "نام بازیکن"
+	name_input.text = "Player"
+	online_box.add_child(name_input)
+	server_input = LineEdit.new()
+	server_input.placeholder_text = "آدرس سرور wss://..."
+	server_input.text = "wss://YOUR-RENDER-SERVICE.onrender.com"
+	online_box.add_child(server_input)
+	var create_button := Button.new()
+	create_button.text = "ساخت اتاق آنلاین"
+	create_button.pressed.connect(func(): _connect_online(true))
+	online_box.add_child(create_button)
+	room_input = LineEdit.new()
+	room_input.placeholder_text = "کد اتاق"
+	online_box.add_child(room_input)
+	var join_button := Button.new()
+	join_button.text = "ورود با کد"
+	join_button.pressed.connect(func(): _connect_online(false))
+	online_box.add_child(join_button)
 
 	var help := Label.new()
 	help.text = "حرکت: WASD  |  نگاه: ماوس  |  دویدن: Shift"
@@ -213,6 +305,8 @@ func _on_item_collected(body: Node3D, item: Area3D) -> void:
 	if body != player or finished:
 		return
 	collected += 1
+	if is_instance_valid(network):
+		network.send_collect()
 	item.queue_free()
 	_update_counter()
 	if collected == total_items:
