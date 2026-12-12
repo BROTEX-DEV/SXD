@@ -238,7 +238,7 @@ func _build_ui() -> void:
 	online_box.add_child(name_input)
 	server_input = LineEdit.new()
 	server_input.placeholder_text = "آدرس سرور wss://..."
-	server_input.text = "wss://YOUR-RENDER-SERVICE.onrender.com"
+	server_input.text = "wss://night-shift-godot-server.onrender.com"
 	online_box.add_child(server_input)
 	var create_button := Button.new()
 	create_button.text = "ساخت اتاق آنلاین"
