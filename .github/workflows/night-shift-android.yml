@@ -1,0 +1,30 @@
+name: NIGHT SHIFT Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "Godot/**"
+      - ".github/workflows/night-shift-android.yml"
+
+jobs:
+  export-android:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.4.1
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Import Godot project
+        run: godot --headless --path Godot --editor --quit
+      - name: Export Android debug APK
+        run: |
+          mkdir -p build
+          godot --headless --path Godot --export-debug "Android" build/NIGHT_SHIFT-debug.apk
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NIGHT-SHIFT-Android-debug
+          path: build/NIGHT_SHIFT-debug.apk
+          if-no-files-found: error
+          retention-days: 14
