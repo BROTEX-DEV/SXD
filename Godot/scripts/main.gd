@@ -142,6 +142,20 @@ func _build_world() -> void:
 	_add_crate(Vector3(7, 0.55, 7), Vector3(1.8, 1.1, 1.2))
 	_visual_box(self, Vector3(0, 0.012, 0), Vector3(0.06, 0.02, 20), Color(0.85, 0.18, 0.05), 0.25)
 
+	# High-detail industrial dressing: floor plates, pipes, hazard marks and wall consoles.
+	for x in [-9.0, -6.0, -3.0, 3.0, 6.0, 9.0]:
+		for z in [-9.0, -6.0, -3.0, 0.0, 3.0, 6.0, 9.0]:
+			_visual_box(self, Vector3(x, 0.012, z), Vector3(2.85, 0.025, 2.85), Color(0.15, 0.17, 0.20))
+	for z in [-8.0, 0.0, 8.0]:
+		_visual_box(self, Vector3(-10.72, 1.55, z), Vector3(0.10, 2.45, 2.8), Color(0.22, 0.28, 0.34))
+		_visual_box(self, Vector3(10.72, 1.55, z), Vector3(0.10, 2.45, 2.8), Color(0.22, 0.28, 0.34))
+	for x in [-8.0, 8.0]:
+		_visual_box(self, Vector3(x, 2.55, -10.72), Vector3(2.6, 0.22, 0.10), Color(0.30, 0.34, 0.39))
+	_visual_box(self, Vector3(-10.55, 1.25, -2.0), Vector3(0.18, 0.72, 1.1), Color(0.02, 0.42, 0.55), 0.7)
+	_visual_box(self, Vector3(10.55, 1.25, 4.0), Vector3(0.18, 0.72, 1.1), Color(0.55, 0.16, 0.04), 0.7)
+	for x in [-9.5, 9.5]:
+		_visual_box(self, Vector3(x, 0.035, 0), Vector3(0.18, 0.04, 18), Color(0.95, 0.52, 0.08), 0.25)
+
 func _build_player() -> void:
 	player = PlayerScript.new()
 	player.position = Vector3(0, 0.1, 7.5)
@@ -214,19 +228,54 @@ func _on_network_joined(data: Dictionary) -> void:
 		if str(p.get("id", "")) != str(data.get("id", "")):
 			_on_remote_joined(p)
 
+
+func _avatar_part(root: Node3D, mesh: Mesh, pos: Vector3, size: Vector3, color: Color, glow: float = 0.0, rot: Vector3 = Vector3.ZERO) -> void:
+	var part := MeshInstance3D.new()
+	if mesh is CapsuleMesh:
+		var capsule := mesh as CapsuleMesh
+		capsule.radius = size.x
+		capsule.height = size.y
+	elif mesh is SphereMesh:
+		var sphere := mesh as SphereMesh
+		sphere.radius = size.x
+		sphere.height = size.y
+	elif mesh is BoxMesh:
+		(mesh as BoxMesh).size = size
+	part.mesh = mesh
+	part.position = pos
+	part.rotation = rot
+	var mat := StandardMaterial3D.new()
+	mat.albedo_color = color
+	mat.roughness = 0.62
+	if glow > 0.0:
+		mat.emission_enabled = true
+		mat.emission = color
+		mat.emission_energy_multiplier = glow
+	part.material_override = mat
+	root.add_child(part)
+
+func _make_worker_avatar(suit_color: Color) -> Node3D:
+	var root := Node3D.new()
+	_avatar_part(root, CapsuleMesh.new(), Vector3(0, 0.94, 0), Vector3(0.31, 0.72, 0), suit_color)
+	_avatar_part(root, BoxMesh.new(), Vector3(0, 1.13, -0.015), Vector3(0.58, 0.16, 0.38), Color(1.0, 0.39, 0.07))
+	_avatar_part(root, SphereMesh.new(), Vector3(0, 1.58, 0), Vector3(0.23, 0.27, 0), Color(0.68, 0.45, 0.31))
+	_avatar_part(root, SphereMesh.new(), Vector3(0, 1.75, 0.02), Vector3(0.25, 0.13, 0), Color(0.025, 0.035, 0.05))
+	_avatar_part(root, BoxMesh.new(), Vector3(0, 1.59, -0.205), Vector3(0.31, 0.10, 0.04), Color(0.08, 0.82, 1.0), 1.8)
+	_avatar_part(root, BoxMesh.new(), Vector3(0, 0.93, 0.26), Vector3(0.32, 0.43, 0.14), Color(0.10, 0.13, 0.18))
+	_avatar_part(root, CapsuleMesh.new(), Vector3(-0.41, 0.94, 0), Vector3(0.12, 0.47, 0), suit_color, 0, Vector3(0, 0, -0.13))
+	_avatar_part(root, CapsuleMesh.new(), Vector3(0.41, 0.94, 0), Vector3(0.12, 0.47, 0), suit_color, 0, Vector3(0, 0, 0.13))
+	_avatar_part(root, CapsuleMesh.new(), Vector3(-0.16, 0.36, 0), Vector3(0.14, 0.43, 0), Color(0.10, 0.12, 0.16))
+	_avatar_part(root, CapsuleMesh.new(), Vector3(0.16, 0.36, 0), Vector3(0.14, 0.43, 0), Color(0.10, 0.12, 0.16))
+	_avatar_part(root, BoxMesh.new(), Vector3(-0.16, 0.10, -0.05), Vector3(0.28, 0.16, 0.40), Color(0.02, 0.025, 0.035))
+	_avatar_part(root, BoxMesh.new(), Vector3(0.16, 0.10, -0.05), Vector3(0.28, 0.16, 0.40), Color(0.02, 0.025, 0.035))
+	return root
+
 func _on_remote_joined(data: Dictionary) -> void:
 	var id := str(data.get("id", ""))
 	if id.is_empty() or remote_players.has(id):
 		return
-	var avatar := MeshInstance3D.new()
-	var mesh := CapsuleMesh.new()
-	mesh.radius = 0.32
-	mesh.height = 1.6
-	avatar.mesh = mesh
-	avatar.position = Vector3(float(data.get("x", 0)), 0.8, float(data.get("z", 0)))
-	var mat := StandardMaterial3D.new()
-	mat.albedo_color = Color(0.15, 0.65, 0.9)
-	avatar.material_override = mat
+	var avatar := _make_worker_avatar(Color(0.12, 0.62, 0.92))
+	avatar.position = Vector3(float(data.get("x", 0)), 0.0, float(data.get("z", 0)))
 	add_child(avatar)
 	remote_players[id] = avatar
 
